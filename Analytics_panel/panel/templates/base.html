@@ -1,0 +1,43 @@
+{% from "ui.html" import icon, brand, csrf, badge, event_table with context %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · ModService</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/panel.js"></script>
+</head>
+<body>
+{% set registering = request.url.path == '/register' %}
+{% set admin = request.state.user is defined and request.state.user.role == 'admin' %}
+{% if registering or request.url.path == '/login' %}
+  {% block login %}{% endblock %}
+{% else %}
+  <aside>
+    {{ brand() }}
+    <nav>
+      {% for url, symbol, label in [('/', 'overview', 'Обзор'),('/history','history','История'),('/rules','rules','Наборы правил'),('/files','file','Файлы')] %}
+      <a href="{{ url }}" {% if request.url.path == url or request.url.path.startswith(url ~ '/') %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <form class="account" method="post" action="/logout">
+      {{ csrf(request) }}
+      <span class="avatar">{{ request.state.user.username[0]|upper }}</span>
+      <div><strong>{{ request.state.user.username }}</strong><small>{{ 'Администратор' if admin else 'Пользователь' }}</small></div>
+      <button class="symbol" title="Выйти" aria-label="Выйти">{{ icon('logout') }}</button>
+    </form>
+  </aside>
+  <main>
+    <header>
+      <h1>{{ self.title() }}</h1>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% set success = request.session.pop("success", None) %}
+    {% if success %}<p role="status">{{ success }}</p>{% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

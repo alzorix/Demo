@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Наборы правил{% endblock %}
+{% block actions %}{% if admin %}<a class="button primary" href="/rules/new">{{ icon('plus',18) }}Создать набор</a>{% endif %}{% endblock %}
+{% block content %}
+{% if admin %}<form class="card pad actions" method="post" action="/rules" enctype="multipart/form-data">
+  {{ csrf(request) }}
+  <div class="grow"><h2>Импорт правил</h2><p>Файл JSON · Схема 1.0 · До 1 МБ</p></div>
+  <input type="file" name="upload" accept=".json" required aria-label="Файл правил">
+  <button>{{ icon('upload',16) }}Импортировать</button>
+</form>{% endif %}
+<section class="card">
+  {% if items %}
+  <div class="scroll"><table>
+    <thead><tr><th>Название</th><th>Версия</th><th>Правил</th><th>Изменён · UTC</th><th>Действия</th></tr></thead>
+    <tbody>{% for item in items %}
+      <tr>
+        <td><a class="clip" href="/rules/{{ item.id }}">{{ item.name }}</a></td>
+        <td>{{ item.version|truncate(35) }}</td><td>{{ item.rule_count }}</td>
+        <td>{{ item.updated_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><div class="actions">
+          {% if admin %}<a class="symbol" title="Редактировать" aria-label="Редактировать" href="/rules/{{ item.id }}">{{ icon('edit',18) }}</a>{% endif %}
+          <a class="symbol" title="Скачать JSON" aria-label="Скачать JSON" href="/rules/{{ item.id }}/download">{{ icon('download',18) }}</a>
+          {% if admin %}<form method="post" action="/rules/{{ item.id }}/delete" class="delete">
+            {{ csrf(request) }}<button class="symbol" title="Удалить" aria-label="Удалить">{{ icon('trash',18) }}</button>
+          </form>{% endif %}
+        </div></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+    <div class="empty">{{ icon('rules',28) }}<strong>Нет сохранённых наборов</strong>{% if admin %}<a href="/rules/new">Открыть пример и создать первый набор {{ icon('arrow',16) }}</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

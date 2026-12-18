@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}История{% if batch %} · Файл #{{ batch }}{% endif %}{% endblock %}
+{% block actions %}<span class="muted">Найдено записей — {{ total }}</span>{% endblock %}
+{% block content %}
+<section class="card">
+  <form class="filters" method="get">
+    {% if batch %}<input type="hidden" name="batch" value="{{ batch }}">{% endif %}
+    <label class="search">{{ icon('search',18) }}<input type="search" name="q" maxlength="512" value="{{ q }}" placeholder="Поиск по тексту" aria-label="Поиск по тексту"></label>
+    <select name="verdict" aria-label="Вердикт">
+      <option value="">Все вердикты</option>
+      {% for value, name in verdicts.items() %}<option value="{{ value }}" {% if verdict == value %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <select name="source" aria-label="Источник">
+      <option value="">Все источники</option>
+      <option value="api" {% if source == 'api' %}selected{% endif %}>API</option>
+      <option value="file" {% if source == 'file' %}selected{% endif %}>Файл</option>
+    </select>
+    <button class="primary">Найти</button><a href="/history">Сбросить</a>
+  </form>
+  {% if not events and (q or verdict or source or batch) %}
+  <div class="empty">По этим условиям запросов нет. <a href="/history">Показать все</a></div>
+  {% else %}{{ event_table(events) }}{% endif %}
+  {% if pages > 1 %}
+  <div class="pagination">
+    {% if p > 1 %}<a href="?{{ request.url.include_query_params(p=p-1).query }}">{{ icon('back',16) }} Назад</a>{% endif %}
+    <span>{{ p }} из {{ pages }}</span>
+    {% if p < pages %}<a href="?{{ request.url.include_query_params(p=p+1).query }}">Далее {{ icon('arrow',16) }}</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

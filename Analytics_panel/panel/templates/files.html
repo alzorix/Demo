@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Файлы{% endblock %}
+{% block actions %}<a href="/rules">{{ icon('rules',18) }}Наборы правил</a>{% endblock %}
+{% block content %}
+<form class="card pad stack" method="post" action="/files" enctype="multipart/form-data" id="upload">
+  {{ csrf(request) }}
+  <div><h2>Проверить файл</h2>
+    <p>TXT — один текст на строку. CSV — колонка <code>content</code>, разделитель запятая или точка с запятой.</p>
+    <p>UTF-8 · До 2 МБ и 500 непустых текстов. Остальные колонки CSV в выгрузку не попадут.</p>
+  </div>
+  {% if items %}
+    <div class="pair">
+      <label>Файл с текстами<input type="file" name="upload" accept=".txt,.csv" required></label>
+      <label>Набор правил
+        <select name="rule_id" required>
+          {% for item in items %}<option value="{{ item.id }}">{{ item.name }} · v{{ item.version }} · #{{ item.id }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <details>
+      <summary>Параметры модерации</summary>
+      <div class="options">
+        <label>Завершение<select name="completion_mode"><option value="first_violation">Первый уровень с нарушением</option><option value="all_violations">Все нарушения</option></select></label>
+        <label>Вызовы моделей<select name="call_mode"><option value="batch">Группами</option><option value="per_rule">По одному правилу</option></select></label>
+        <label>Ответ в JSONL<select name="detail_level"><option value="summary">Сводка</option><option value="detailed">Подробный</option></select></label>
+      </div>
+    </details>
+    <div><button class="primary">{{ icon('upload',17) }}Начать проверку</button></div>
+  {% else %}
+    {% if admin %}<div><a class="button primary" href="/rules">Добавить набор правил {{ icon('arrow',17) }}</a></div>
+    {% else %}<p>Попросите администратора добавить набор правил.</p>{% endif %}
+  {% endif %}
+</form>
+<section class="card">
+  <div class="heading"><h2>Загруженные файлы</h2>{% if running %}<a id="refresh" href="/files">Обновить</a>{% endif %}</div>
+  {% if batches %}
+  <div class="scroll"><table>
+    <thead><tr><th>Файл</th><th>Набор</th><th>Дата · UTC</th><th>Проверено</th><th>Ошибок</th><th>Скачать</th></tr></thead>
+    <tbody>{% for batch, done, errors in batches %}
+      <tr {% if batch.state == 'running' %}data-batch="{{ batch.id }}"{% endif %}>
+        <td><a class="clip" href="/history?batch={{ batch.id }}">{{ batch.filename }}</a></td>
+        <td><span class="clip">{{ batch.ruleset_name }}</span></td>
+        <td>{{ batch.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td data-count>{{ done }} / {{ batch.total }}{% if batch.state == 'failed' %} · прервано{% endif %}</td>
+        <td data-errors>{{ errors }}</td>
+        <td>{% if batch.state == 'running' %}<span data-state>В работе</span>{% endif %}
+          <div class="actions" data-download {% if batch.state == 'running' %}hidden{% endif %}><a href="/files/{{ batch.id }}.csv">CSV</a><a href="/files/{{ batch.id }}.jsonl">JSONL</a></div>
+        </td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+    <div class="empty">{{ icon('file',28) }}<strong>Файлов пока нет</strong>После проверки здесь можно будет скачать CSV и JSONL.</div>
+  {% endif %}
+</section>
+{% endblock %}

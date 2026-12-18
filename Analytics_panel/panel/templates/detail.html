@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Запрос #{{ event.id }}{% endblock %}
+{% block actions %}<a href="/history">{{ icon('back',17) }} К истории</a>{% endblock %}
+{% block content %}
+<section class="card pad stack">
+  <div class="actions">
+    {{ badge(event.verdict) }}
+    <span>{{ event.created_at.strftime('%d.%m.%Y %H:%M:%S') }} UTC</span>
+    <span>HTTP {{ event.status or '—' }}</span>
+    <span>{{ event.layer or 'Без уровня' }}</span>
+    {% if event.elapsed_ms is not none %}<span>{{ event.elapsed_ms }} мс</span>{% endif %}
+    {% if event.batch_id %}<a href="/history?batch={{ event.batch_id }}">Файл #{{ event.batch_id }} · текст {{ event.position }}</a>{% else %}API{% endif %}
+  </div>
+  <div class="message">{{ event.content }}</div>
+</section>
+<div class="pair">
+  <section class="card pad"><h2>Запрос</h2><pre>{{ incoming }}</pre></section>
+  <section class="card pad"><h2>Ответ</h2><pre>{{ outgoing }}</pre></section>
+</div>
+{% endblock %}

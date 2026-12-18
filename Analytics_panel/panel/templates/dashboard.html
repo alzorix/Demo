@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Обзор{% endblock %}
+{% block actions %}
+<form class="period" method="get">
+  {{ icon('calendar',17) }}
+  <select name="days" aria-label="Период">
+    {% for n in [7,14,30] %}<option value="{{ n }}" {% if days == n %}selected{% endif %}>За {{ n }} дней</option>{% endfor %}
+  </select>
+  <noscript><button>Применить</button></noscript>
+</form>
+<a class="button primary" href="/files">{{ icon('upload',18) }}Проверить файл</a>
+{% endblock %}
+{% block content %}
+<div class="metrics">
+  {% for key, name in [('total','Всего запросов'),('allowed','Разрешено'),('violation','Нарушения'),('error','Ошибки')] %}
+  <section class="card metric">
+    <div><span class="tile {{ key }}">{{ icon(key) }}</span>{{ name }}</div>
+    <strong>{{ total if key == 'total' else counts[key] }}</strong>
+    {% if key == 'total' and counts.pending %}<small>В работе {{ counts.pending }}</small>{% endif %}
+    {% if key != 'total' and total %}<small>{{ (100 * counts[key] / total)|round(1) }}%</small>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+<div class="charts">
+  <section class="card pad">
+    <h2>Динамика проверок</h2>
+    <div class="legend">
+      {% for key, name in [('allowed','Разрешено'),('violation','Нарушения'),('error','Ошибки')] %}
+      <span><i class="bar {{ key }}"></i>{{ name }}</span>
+      {% endfor %}
+    </div>
+    {% set step = [1, (peak + 3) // 4]|max %}
+    <div class="plot">
+      {% for tick in range(5) %}
+      <div class="guide" style="bottom:{{ tick * 25 }}%"><small>{{ tick * step }}</small></div>
+      {% endfor %}
+      {% for date, data in daily.items() %}
+      <div class="column" title="{{ date }} · Разрешено {{ data.allowed }} · Нарушения {{ data.violation }} · Ошибки {{ data.error }}">
+        {% for key, number in data.items() %}
+        {% if number %}<span class="bar {{ key }}" style="height:{{ number * 25 / step }}%"></span>{% endif %}
+        {% endfor %}
+        {% if days == 7 or loop.index0 % (days // 7) == 0 %}<small>{{ date[8:] }}.{{ date[5:7] }}</small>{% endif %}
+      </div>
+      {% endfor %}
+      {% if not peak %}<small class="no-data">Нет проверок за этот период</small>{% endif %}
+    </div>
+  </section>
+  <section class="card pad">
+    <h2>Уровни принятия решений</h2>
+    {% for label in ['Ключевые слова и regex','Эмбеддинги','NLI','Языковая модель'] %}
+      {% set stage = ['L1','L2.1','L2.2','L3'][loop.index0] %}
+      {% set amount = layers[stage] %}
+      <div class="level">
+        <div><b>{{ stage }}</b>{{ label }}<strong>{{ amount }}</strong></div>
+        <div class="track"><div style="width:{{ amount * 100 / classified if classified else 0 }}%"></div></div>
+      </div>
+    {% endfor %}
+    <p class="note">Среднее время ответа <b>{{ average ~ ' мс' if average is not none else '—' }}</b></p>
+  </section>
+</div>
+<section class="card">
+  <div class="heading"><h2>Последние запросы</h2><a href="/history">Вся история {{ icon('arrow',16) }}</a></div>
+  {{ event_table(events) }}
+</section>
+{% endblock %}

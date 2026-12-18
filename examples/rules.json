@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "version": "1.0",
+  "name": "Чат покупателей",
+  "description": "Проверка сообщений на рекламу",
+  "language": "ru",
+  "settings": {
+    "L1": {
+      "case_sensitive": false,
+      "normalize_unicode": true,
+      "normalize_whitespace": true,
+      "whole_words": true
+    },
+    "L2": {
+      "low": 0.2,
+      "high": 0.8
+    },
+    "L3": {}
+  },
+  "rules": [
+    {
+      "id": 1,
+      "name": "Реклама",
+      "description": "Запрещена реклама сторонних магазинов.",
+      "enabled": true,
+      "L1": {
+        "keywords": [
+          "купите у нас"
+        ],
+        "regex": []
+      },
+      "L2": {
+        "positive_examples": [
+          "Получите скидку в нашем магазине!"
+        ],
+        "negative_examples": [
+          "Где узнать статус заказа?"
+        ],
+        "hypothesis": "Автор рекламирует сторонние товары или услуги.",
+        "thresholds": {
+          "high": 0.9
+        }
+      },
+      "L3": {
+        "instructions": "Считай нарушением призыв купить товар у стороннего продавца. Не считай рекламой вопрос о заказе, отзыв или нейтральное упоминание магазина."
+      }
+    }
+  ]
+}

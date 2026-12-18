@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Просмотр набора' if not admin else 'Изменить набор' if item and item.id else 'Новый набор' }}{% endblock %}
+{% block actions %}<a href="/rules">{{ icon('back',17) }} К наборам</a>{% endblock %}
+{% block content %}
+<form method="post" action="/rules" class="card pad stack">
+  {{ csrf(request) }}
+  {% if item and item.id %}<input type="hidden" name="rule_id" value="{{ item.id }}">{% endif %}
+  <div class="actions">
+    <div class="grow"><h2>Ruleset · JSON</h2><p>Схема 1.0 · До 1 МБ · Название и версия берутся из JSON</p></div>
+    <button type="button" id="format">Форматировать</button>
+  </div>
+  <textarea name="source" aria-label="Ruleset JSON" {% if not admin %}readonly{% endif %} spellcheck="false" required>{{ source }}</textarea>
+  {% if admin %}<div class="actions"><button class="primary">Сохранить набор</button><a href="/rules">Отмена</a></div>{% endif %}
+</form>
+{% endblock %}

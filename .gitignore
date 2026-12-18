@@ -1,0 +1,8 @@
+images.tar
+.env
+*.db
+__pycache__/
+
+.demo/
+postgres16.tar
+.pytest_cache/

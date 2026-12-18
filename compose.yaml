@@ -1,0 +1,53 @@
+name: modservice-demostarion
+
+x-common: &common
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777,size=256m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pull_policy: never
+  ulimits:
+    core: 0
+
+services:
+  db:
+    image: postgres:16-alpine
+    pull_policy: never
+    env_file: .demo/postgres.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  modservice:
+    <<: *common
+    image: modservice:demostarion-cpu
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+  panel:
+    <<: *common
+    image: modservice-panel:demostarion
+    env_file: .demo/panel.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./Analytics_panel/panel:/app/panel:ro
+      - ./Analytics_panel/seed.py:/app/seed.py:ro
+      - ./launch.py:/app/launch.py:ro
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/login', timeout=2)"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  pgdata:

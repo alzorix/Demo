@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ "Регистрация" if request.url.path == "/register" else "Вход" }}{% endblock %}
+{% block login %}
+<div class="login">
+  <form class="card pad stack" method="post">
+    {{ brand() }}
+    <div><h1>{{ "Регистрация" if registering else "Вход в панель" }}</h1><p>{{ "Логин от 3 до 32 символов, пароль от 8 до 128." if registering else "Аналитика модерации" }}</p></div>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <label>Логин<input name="username" autocomplete="username" maxlength="{{ 32 if registering else 64 }}" required autofocus></label>
+    <label>Пароль
+      <span class="password">
+        <input name="password" type="password" maxlength="128" autocomplete="{{ 'new-password' if registering else 'current-password' }}" required>
+        <button type="button" class="symbol" id="reveal" aria-label="Показать пароль">{{ icon('eye') }}</button>
+      </span>
+    </label>
+    <button class="primary">{{ "Создать аккаунт" if registering else "Войти" }} {{ icon('arrow',18) }}</button>
+    {% if registering %}<a href="/login">Уже есть аккаунт? Войти</a>
+    {% else %}<a href="/register">Зарегистрироваться</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

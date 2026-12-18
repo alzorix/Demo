@@ -1,0 +1,10 @@
+**
+!launch.py
+!Analytics_panel/
+!Analytics_panel/requirements.txt
+!Analytics_panel/panel/
+!Analytics_panel/panel/**
+**/__pycache__/
+**/.env
+**/*.db
+!Analytics_panel/seed.py

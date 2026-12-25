@@ -39,7 +39,6 @@ services:
         condition: service_healthy
     volumes:
       - ./Analytics_panel/panel:/app/panel:ro
-      - ./Analytics_panel/seed.py:/app/seed.py:ro
       - ./launch.py:/app/launch.py:ro
     ports:
       - "127.0.0.1:8001:8001"

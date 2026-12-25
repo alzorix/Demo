@@ -28,4 +28,3 @@ if __name__ == "__main__":
     set_key(str(ENV_FILE), "PANEL_PASSWORD_HASH", hash_password(password))
     if len(SESSION_SECRET) < 32:
         set_key(str(ENV_FILE), "PANEL_SESSION_SECRET", secrets.token_hex(32))
-    print("Настройки записаны в .env. Перезапустите панель.")

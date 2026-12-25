@@ -11,9 +11,9 @@ from . import database, manage, proxy, settings, web
 @asynccontextmanager
 async def lifespan(app):
     if not settings.PASSWORD_HASH:
-        raise RuntimeError("Задайте пароль командой python -m panel.password")
+        raise RuntimeError("Задайте пароль")
     if len(settings.SESSION_SECRET) < 32:
-        raise RuntimeError("Задайте PANEL_SESSION_SECRET командой python -m panel.password")
+        raise RuntimeError("Задайте PANEL_SESSION_SECRET ")
     database.init_db()
     yield
     database.engine.dispose()
